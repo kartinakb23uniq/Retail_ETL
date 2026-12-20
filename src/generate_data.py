@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 random.seed(42)
 
-number_of_records = 10000
+number_of_records = 100000
 
 products = {
     "Laptop": ("Electronics", 55000),
