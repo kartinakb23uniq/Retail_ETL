@@ -147,3 +147,16 @@ This project was developed to gain practical experience in Python programming, E
 - Explore more efficient database loading strategies.
 - Add additional data quality rules.
 - Explore larger datasets and more advanced ETL tools.
+## Memory Benchmark
+
+The pipeline was also evaluated for memory consumption while processing 100,000 synthetic retail records.
+
+| Metric | Result |
+|---|---:|
+| Records processed | 100,000 |
+| Memory before processing | 58.70 MB |
+| Memory after processing | 103.89 MB |
+| Memory difference | 45.19 MB |
+| Total execution time | 0.3001 seconds |
+
+Note: Memory values represent before-and-after process memory snapshots, not peak memory usage. Results are specific to the local execution environment.

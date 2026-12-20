@@ -1,8 +1,9 @@
 
 import time
 import os
+import psutil
+import pandas as pd
 
-from extract import extract_data
 from transform import transform_data
 from validate import validate_data
 from database import load_data
@@ -12,10 +13,14 @@ def run_benchmark():
 
     print("\nStarting Retail ETL Performance Benchmark")
 
+    process = psutil.Process(os.getpid())
+
+    # Measure memory before processing
+    memory_before = process.memory_info().rss / (1024 * 1024)
+
     # Stage 1: Extraction
     start = time.perf_counter()
 
-    import pandas as pd
     df = pd.read_csv("data/raw/retail_orders_large.csv")
 
     extraction_time = time.perf_counter() - start
@@ -46,7 +51,6 @@ def run_benchmark():
     # Stage 4: Database loading
     database_path = "data/retail_benchmark.db"
 
-    # Start with a fresh benchmark database
     if os.path.exists(database_path):
         os.remove(database_path)
 
@@ -58,6 +62,11 @@ def run_benchmark():
 
     print(f"Loading time: {loading_time:.4f} seconds")
 
+    # Measure memory after processing
+    memory_after = process.memory_info().rss / (1024 * 1024)
+
+    memory_used = memory_after - memory_before
+
     total_time = (
         extraction_time
         + transformation_time
@@ -68,6 +77,9 @@ def run_benchmark():
     print("\n========== BENCHMARK RESULTS ==========")
     print(f"Records processed: {len(cleaned_df)}")
     print(f"Total execution time: {total_time:.4f} seconds")
+    print(f"Memory before: {memory_before:.2f} MB")
+    print(f"Memory after: {memory_after:.2f} MB")
+    print(f"Memory difference: {memory_used:.2f} MB")
     print("=======================================")
 
 
