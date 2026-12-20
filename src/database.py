@@ -2,9 +2,9 @@
 import sqlite3
 
 
-def load_data(df):
+def load_data(df, db_path="data/retail.db"):
 
-    connection = sqlite3.connect("data/retail.db")
+    connection = sqlite3.connect(db_path)
 
     try:
         # Check whether the retail_orders table already exists
