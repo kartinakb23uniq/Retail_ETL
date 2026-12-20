@@ -42,3 +42,43 @@ def test_invalid_quantity_fails_validation():
     result = validate_data(df)
 
     assert result == False
+def test_duplicate_order_ids_fail_validation():
+
+    data = {
+        "order_id": [1001, 1001],
+        "order_date": ["2026-01-05", "2026-01-06"],
+        "customer_id": ["C101", "C102"],
+        "product": ["Laptop", "Mouse"],
+        "category": ["Electronics", "Accessories"],
+        "quantity": [1, 2],
+        "unit_price": [55000, 500],
+        "region": ["South", "West"],
+        "total_amount": [55000, 1000]
+    }
+
+    df = pd.DataFrame(data)
+
+    result = validate_data(df)
+
+    assert result == False
+
+
+def test_missing_values_fail_validation():
+
+    data = {
+        "order_id": [1001],
+        "order_date": ["2026-01-05"],
+        "customer_id": ["C101"],
+        "product": [None],
+        "category": ["Electronics"],
+        "quantity": [1],
+        "unit_price": [55000],
+        "region": ["South"],
+        "total_amount": [55000]
+    }
+
+    df = pd.DataFrame(data)
+
+    result = validate_data(df)
+
+    assert result == False

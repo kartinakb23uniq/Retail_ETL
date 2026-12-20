@@ -35,8 +35,8 @@ try:
         logging.info("Data successfully loaded")
     else:
         logging.error("Data validation failed. Data not loaded.")
-
-except Exception:
+except Exception as error:
     logging.exception("ETL pipeline failed")
+    raise SystemExit(1) from error
 
 logging.info("ETL pipeline execution finished")

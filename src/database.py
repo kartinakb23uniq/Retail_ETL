@@ -1,3 +1,4 @@
+
 import sqlite3
 
 
@@ -6,29 +7,74 @@ def load_data(df):
     connection = sqlite3.connect("data/retail.db")
 
     try:
-        existing_orders = connection.execute(
-            "SELECT order_id FROM retail_orders"
-        ).fetchall()
+        # Check whether the retail_orders table already exists
+        table_exists = connection.execute(
+            """
+            SELECT name
+            FROM sqlite_master
+            WHERE type = 'table'
+            AND name = 'retail_orders'
+            """
+        ).fetchone()
 
-        existing_order_ids = {row[0] for row in existing_orders}
+        # First-time database load
+        if table_exists is None:
 
-        new_data = df[
-            ~df["order_id"].isin(existing_order_ids)
-        ]
-
-        if not new_data.empty:
-
-            new_data.to_sql(
+            df.to_sql(
                 "retail_orders",
                 connection,
-                if_exists="append",
+                if_exists="fail",
                 index=False
             )
 
-            print(f"{len(new_data)} new orders loaded successfully!")
+            connection.execute(
+                """
+                CREATE UNIQUE INDEX idx_retail_order_id
+                ON retail_orders(order_id)
+                """
+            )
+
+            print(f"{len(df)} orders loaded successfully!")
 
         else:
-            print("No new orders to load.")
+            # Add database-level duplicate protection
+            connection.execute(
+                """
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_retail_order_id
+                ON retail_orders(order_id)
+                """
+            )
+
+            # Load incoming data into a temporary staging table
+            df.to_sql(
+                "incoming_orders",
+                connection,
+                if_exists="replace",
+                index=False
+            )
+
+            columns = list(df.columns)
+            column_names = ", ".join(columns)
+
+            # Insert only records with new order IDs
+            cursor = connection.execute(
+                f"""
+                INSERT OR IGNORE INTO retail_orders ({column_names})
+                SELECT {column_names}
+                FROM incoming_orders
+                """
+            )
+
+            inserted_count = cursor.rowcount
+
+            connection.execute("DROP TABLE incoming_orders")
+
+            if inserted_count > 0:
+                print(f"{inserted_count} new orders loaded successfully!")
+            else:
+                print("No new orders to load.")
+
+        connection.commit()
 
     finally:
         connection.close()
